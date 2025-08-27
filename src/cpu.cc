@@ -64,6 +64,9 @@ TraceBasedCPU::TraceBasedCPU(const std::string& config_file,
                              const std::string& trace_file)
     : CPU(config_file, output_dir) {
     trace_file_.open(trace_file);
+    std::cout << "Starting TraceBasedCPU with trace file " << trace_file
+              << std::endl;
+    maxTransactionPerCycle_ = memory_system_.GetQueueSize();
     if (trace_file_.fail()) {
         std::cerr << "Trace file does not exist" << std::endl;
         AbruptExit(__FILE__, __LINE__);
@@ -72,18 +75,28 @@ TraceBasedCPU::TraceBasedCPU(const std::string& config_file,
 
 void TraceBasedCPU::ClockTick() {
     memory_system_.ClockTick();
-    if (!trace_file_.eof()) {
-        if (get_next_) {
-            get_next_ = false;
-            trace_file_ >> trans_;
-        }
-        if (trans_.added_cycle <= clk_) {
+    uint64_t issuedSoFar = 0;
+    // std::cout << "Clock: " << clk_ << " maxTransactionPerCycle_: " << maxTransactionPerCycle_ << std::endl;
+    while (issuedSoFar <= maxTransactionPerCycle_ && !trace_file_.eof()) {
+        // if (!trace_file_.eof()) {
+            std::cout << "Clock: " << clk_ << " Reading next transaction from trace file"
+                          << std::endl;
             get_next_ = memory_system_.WillAcceptTransaction(trans_.addr,
                                                              trans_.is_write);
-            if (get_next_) {
+            if (get_next_) trace_file_ >> trans_;
+            else break;
+            if (trans_.added_cycle <= clk_ && get_next_) {
+                // get_next_ = memory_system_.WillAcceptTransaction(trans_.addr,
+                //                                              trans_.is_write);
+                // if (get_next_) {
                 memory_system_.AddTransaction(trans_.addr, trans_.is_write);
+                // }
+                issuedSoFar++;
+                std::cout  << "Clock: " << clk_ << " Transaction " << trans_.addr << " "
+                        << (trans_.is_write ? "WRITE" : "READ") << " added"
+                        << std::endl;
             }
-        }
+        // }
     }
     clk_++;
     return;

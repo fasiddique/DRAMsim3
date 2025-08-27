@@ -149,6 +149,10 @@ void Controller::ClockTick() {
 }
 
 bool Controller::WillAcceptTransaction(uint64_t hex_addr, bool is_write) const {
+    // std::cout << "Is unified queue? " << is_unified_queue_ << std::endl;
+    // std::cout << "Write Queue Capacity: " << write_buffer_.capacity() << " Current Write queue size: " << write_buffer_.size() << std::endl;
+    // std::cout << "Read Queue Capacity: " << read_queue_.capacity() << " Current Read queue size: " << read_queue_.size() << std::endl;
+    // std::cout << "Unified Queue Capacity: " << unified_queue_.capacity() << " Current Unified queue size: " << unified_queue_.size() << std::endl;
     if (is_unified_queue_) {
         return unified_queue_.size() < unified_queue_.capacity();
     } else if (!is_write) {

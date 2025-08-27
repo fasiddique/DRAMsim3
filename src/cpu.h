@@ -65,6 +65,7 @@ class TraceBasedCPU : public CPU {
     std::ifstream trace_file_;
     Transaction trans_;
     bool get_next_ = true;
+    uint64_t maxTransactionPerCycle_ = 1;
 };
 
 }  // namespace dramsim3

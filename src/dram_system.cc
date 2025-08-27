@@ -122,6 +122,9 @@ JedecDRAMSystem::~JedecDRAMSystem() {
 bool JedecDRAMSystem::WillAcceptTransaction(uint64_t hex_addr,
                                             bool is_write) const {
     int channel = GetChannel(hex_addr);
+    // std::cout << "JEDECDRAM WillAcceptTransaction: " << hex_addr << " "
+    //           << (is_write ? "WRITE" : "READ") << " on channel " << channel
+    //           << std::endl;
     return ctrls_[channel]->WillAcceptTransaction(hex_addr, is_write);
 }
 
